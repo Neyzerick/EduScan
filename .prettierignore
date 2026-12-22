@@ -1,0 +1,6 @@
+**/.next
+**/dist
+**/generated
+**/next-env.d.ts
+**/node_modules
+**/*.tsbuildinfo

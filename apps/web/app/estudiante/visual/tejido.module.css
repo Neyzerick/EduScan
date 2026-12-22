@@ -1,0 +1,75 @@
+.tejido {
+  display: flex;
+  gap: 3px;
+  padding: 12px 0 20px;
+  width: 100%;
+  max-width: 390px;
+  margin: auto;
+}
+.tejido button {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  background: #eef3f8;
+  color: #b5c9df;
+  --centro: white;
+  cursor: pointer;
+  border: 2px solid #829cb8;
+  border-radius: 6px;
+}
+.tejido svg {
+  max-height: 155px;
+  min-height: 82px;
+}
+.tejido button::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  height: 12px;
+  width: 90%;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 4px,
+    transparent 4px 8px
+  );
+}
+.tejido button[aria-pressed='true'] {
+  --centro: #10335d;
+  background: #c8385a;
+  color: #ffdb81;
+  border-color: #90243d;
+}
+.tejido button:nth-child(2n)[aria-pressed='true'] {
+  background: #00847d;
+  color: #fff4bc;
+  border-color: #005759;
+}
+.tejido button:nth-child(3n)[aria-pressed='true'] {
+  background: #275bc3;
+  color: #86ecff;
+  border-color: #0f397d;
+}
+.tejido button:focus-visible {
+  z-index: 1;
+  outline: 3px solid #102f57;
+}
+.tejido button:disabled {
+  cursor: default;
+}
+@media (hover: hover) {
+  .tejido button:not(:disabled):hover {
+    border-color: #102f57;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tejido button {
+    transition:
+      background 0.2s,
+      transform 0.15s;
+  }
+  .tejido button:active:not(:disabled) {
+    transform: translateY(4px);
+  }
+}

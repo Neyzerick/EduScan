@@ -1,0 +1,35 @@
+{
+  "name": "eduscan",
+  "private": true,
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.6"
+    }
+  },
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
+    "generate": "npm run generate -w apps/api",
+    "postinstall": "npm run generate",
+    "build": "npm run build --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm test -w apps/api",
+    "lint": "eslint apps",
+    "format": "prettier --write apps package.json eslint.config.mjs",
+    "format:check": "prettier --check apps package.json eslint.config.mjs",
+    "test:integration": "npm run test:identity -w apps/api && npm run test:catalog -w apps/api && npm run test:diagnostics -w apps/api && npm run test:recovery -w apps/api && npm run test:student -w apps/api && npm run test:reports -w apps/api && npm run test:privacy -w apps/api && npm run test:integration -w apps/web",
+    "test:browser": "npm run test:student -w apps/web && npm run test:reports -w apps/web",
+    "verify": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run build && npm run test:integration && npm run test:browser && npm run test:performance -w apps/api"
+  },
+  "devDependencies": {
+    "@next/eslint-plugin-next": "^16.5.3",
+    "@types/node": "^24",
+    "concurrently": "^9",
+    "eslint": "^10.17.0",
+    "prettier": "^3",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8"
+  }
+}

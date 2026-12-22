@@ -1,0 +1,28 @@
+{
+  "name": "@eduscan/web",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test:integration": "node --env-file-if-exists=../api/.env --test test/health.test.cjs",
+    "test:student": "node --env-file-if-exists=../api/.env --test test/student.browser.cjs",
+    "test:reports": "node --env-file-if-exists=../api/.env --test test/reports.browser.cjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "lucide-react": "^1.94.0",
+    "next": "16.5.3",
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "axe-core": "^4.14.1",
+    "postcss": "^8",
+    "tailwindcss": "^4"
+  }
+}

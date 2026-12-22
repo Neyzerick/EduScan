@@ -1,0 +1,5 @@
+18_Movil — Inicio móvil
+
+Genera una sola captura de alta fidelidad de EduScan para «Inicio móvil». Interfaz móvil vertical de una columna, cabecera azul marino con menú hamburguesa. Fondo #F2F6FB, tarjetas blancas de esquinas redondeadas, tipografía DM Sans, texto azul oscuro, acciones #105FC5, progreso turquesa y avisos ámbar.  Integra una ilustración editorial de dos escolares con uniforme azul, un libro amarillo, teleférico naranja y el Illimani al fondo en La Paz. Todo en español. Ajusta la altura para mostrar cada sección completa, sin recortes, dispositivos, marcos de navegador ni otras pantallas. Respeta las cifras y la jerarquía. Usa el siguiente contenido en orden visual, interpretando los puntos medios como separadores de elementos.
+
+EduScan · ☰ · Matemática · 6.º de primaria · ¡Hola, Sofía! · Mi progreso · 72 % · Fracciones equivalentes · 8 ejercicios · 10 minutos · Continuar mi ruta　→ · Evaluaciones · → · Misiones en casa · → · Mis logros · →

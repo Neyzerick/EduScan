@@ -1,0 +1,367 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Rol {
+  STUDENT @map("ESTUDIANTE")
+  TEACHER @map("DOCENTE")
+  FAMILY  @map("FAMILIAR")
+  ADMIN   @map("ADMINISTRADOR")
+
+  @@map("rol")
+}
+
+model Usuario {
+  id            String      @id @default(uuid()) @db.Uuid
+  username      String      @unique @map("nombre_usuario")
+  passwordHash  String      @map("hash_contrasena")
+  platformAdmin Boolean     @default(false) @map("administrador_general")
+  memberships   Membresia[]
+  sessions      Sesion[]
+
+  @@map("usuarios")
+}
+
+model Sesion {
+  digest    String   @id @map("resumen")
+  expiresAt DateTime @map("expira_en") @db.Timestamptz
+  userId    String   @map("usuario_id") @db.Uuid
+  user      Usuario  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sesiones")
+}
+
+model Institucion {
+  id          String         @id @default(uuid()) @db.Uuid
+  name        String         @map("nombre")
+  memberships Membresia[]
+  groups      GrupoEscolar[]
+
+  @@map("instituciones")
+}
+
+model Membresia {
+  completions   MisionCompletada[]
+  diagnostics   Diagnostico[]
+  institutionId String             @map("institucion_id") @db.Uuid
+  userId        String             @map("usuario_id") @db.Uuid
+  role          Rol               @map("rol")
+  institution   Institucion        @relation(fields: [institutionId], references: [id])
+  user          Usuario            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  groups        MiembroGrupo[]
+  children      VinculoFamiliar[]  @relation("adult")
+  guardians     VinculoFamiliar[]  @relation("child")
+
+  @@id([institutionId, userId])
+  @@index([userId])
+  @@map("membresias")
+}
+
+model GrupoEscolar {
+  assignments   AsignacionGrupo[]
+  id            String            @default(uuid()) @db.Uuid
+  institutionId String            @map("institucion_id") @db.Uuid
+  name          String            @map("nombre")
+  institution   Institucion       @relation(fields: [institutionId], references: [id])
+  members       MiembroGrupo[]
+
+  @@id([institutionId, id])
+  @@unique([institutionId, name])
+  @@map("grupos_escolares")
+}
+
+model MiembroGrupo {
+  institutionId String       @map("institucion_id") @db.Uuid
+  groupId       String       @map("grupo_id") @db.Uuid
+  userId        String       @map("usuario_id") @db.Uuid
+  group         GrupoEscolar @relation(fields: [institutionId, groupId], references: [institutionId, id], onDelete: Cascade)
+  member        Membresia    @relation(fields: [institutionId, userId], references: [institutionId, userId], onDelete: Cascade)
+
+  @@id([institutionId, groupId, userId])
+  @@index([institutionId, userId])
+  @@map("miembros_grupo")
+}
+
+model VinculoFamiliar {
+  activities    ActividadFamiliar[]
+  institutionId String              @map("institucion_id") @db.Uuid
+  familyId      String              @map("familiar_id") @db.Uuid
+  studentId     String              @map("estudiante_id") @db.Uuid
+  family        Membresia           @relation("adult", fields: [institutionId, familyId], references: [institutionId, userId], onDelete: Cascade)
+  student       Membresia           @relation("child", fields: [institutionId, studentId], references: [institutionId, userId], onDelete: Cascade)
+
+  @@id([institutionId, familyId, studentId])
+  @@index([institutionId, studentId])
+  @@map("vinculos_familiares")
+}
+
+model Competencia {
+  assignments   AsignacionGrupo[]
+  nodes         NodoRecuperacion[]
+  diagnostics   Diagnostico[]
+  id            String             @id @default(uuid()) @db.Uuid
+  code          String             @unique @map("codigo")
+  grade         Int                @map("grado") @db.SmallInt
+  title         String             @map("titulo")
+  objective     String             @map("objetivo")
+  prerequisites Prerrequisito[]    @relation("dependent")
+  dependents    Prerrequisito[]    @relation("prior")
+  questions     Pregunta[]
+
+  @@index([grade, code])
+  @@map("competencias")
+}
+
+model Prerrequisito {
+  priorId     String      @map("previa_id") @db.Uuid
+  dependentId String      @map("dependiente_id") @db.Uuid
+  prior       Competencia @relation("prior", fields: [priorId], references: [id])
+  dependent   Competencia @relation("dependent", fields: [dependentId], references: [id])
+
+  @@id([priorId, dependentId])
+  @@index([dependentId])
+  @@map("prerrequisitos")
+}
+
+model Pregunta {
+  id           String            @id @default(uuid()) @db.Uuid
+  competencyId String            @map("competencia_id") @db.Uuid
+  competency   Competencia       @relation(fields: [competencyId], references: [id])
+  versions     VersionPregunta[]
+
+  @@index([competencyId])
+  @@map("preguntas")
+}
+
+model VersionPregunta {
+  questionId String             @map("pregunta_id") @db.Uuid
+  version    Int
+  question   Pregunta           @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  objective  String             @map("objetivo")
+  difficulty Int                @map("dificultad") @db.SmallInt
+  createdAt  DateTime           @default(now()) @map("creado_en") @db.Timestamptz
+  variants   VariantePregunta[]
+
+  @@id([questionId, version])
+  @@map("versiones_pregunta")
+}
+
+model VariantePregunta {
+  tasks      TareaRecuperacion[]
+  rubric     Json?                  @map("rubrica")
+  items      EjercicioDiagnostico[]
+  questionId String                 @map("pregunta_id") @db.Uuid
+  version    Int
+  position   Int                    @map("posicion") @db.SmallInt
+  revision   VersionPregunta        @relation(fields: [questionId, version], references: [questionId, version], onDelete: Cascade)
+  prompt     String                 @map("enunciado")
+  steps      String[]               @map("pasos")
+  solution   String                 @map("solucion")
+  hints      String[]               @map("pistas")
+
+  @@id([questionId, version, position])
+  @@unique([questionId, version, prompt])
+  @@map("variantes_pregunta")
+}
+
+enum EstadoDiagnostico {
+  ACTIVE   @map("ACTIVO")
+  PAUSED   @map("PAUSADO")
+  FINISHED @map("FINALIZADO")
+
+  @@map("estado_diagnostico")
+}
+
+enum Hallazgo {
+  INSUFFICIENT  @map("INSUFICIENTE")
+  COMPREHENSION @map("COMPRENSION")
+  OPERATION     @map("OPERACION")
+  CALCULATION   @map("CALCULO")
+  CORRECT       @map("CORRECTO")
+
+  @@map("hallazgo")
+}
+
+model Diagnostico {
+  recovery          Recuperacion?
+  id                String                 @id @default(uuid()) @db.Uuid
+  institutionId     String                 @map("institucion_id") @db.Uuid
+  studentId         String                 @map("estudiante_id") @db.Uuid
+  member            Membresia              @relation(fields: [institutionId, studentId], references: [institutionId, userId], onDelete: Cascade)
+  competencyId      String                 @map("competencia_id") @db.Uuid
+  competency        Competencia            @relation(fields: [competencyId], references: [id])
+  state             EstadoDiagnostico        @default(ACTIVE) @map("estado")
+  reason            String                 @map("motivo")
+  rules             String                 @map("reglas")
+  limitSeconds      Int                    @map("limite_segundos")
+  limitItems        Int                    @map("limite_ejercicios")
+  initialDifficulty Int                    @map("dificultad_inicial")
+  deadline          DateTime               @map("fecha_limite") @db.Timestamptz
+  blockCount        Int                    @default(0) @map("total_bloque")
+  createdAt         DateTime               @default(now()) @map("creado_en") @db.Timestamptz
+  items             EjercicioDiagnostico[]
+
+  @@index([institutionId, studentId])
+  @@index([competencyId])
+  @@map("diagnosticos")
+}
+
+model EjercicioDiagnostico {
+  diagnosticId String                 @map("diagnostico_id") @db.Uuid
+  number       Int                    @map("numero")
+  diagnostic   Diagnostico            @relation(fields: [diagnosticId], references: [id], onDelete: Cascade)
+  questionId   String                 @map("pregunta_id") @db.Uuid
+  version      Int
+  position     Int                    @map("posicion") @db.SmallInt
+  variant      VariantePregunta       @relation(fields: [questionId, version, position], references: [questionId, version, position])
+  selection    String                 @map("seleccion")
+  finding      Hallazgo?               @map("hallazgo")
+  reason       String?                @map("motivo")
+  answers      RespuestaDiagnostico[]
+
+  @@id([diagnosticId, number])
+  @@index([questionId, version, position])
+  @@map("ejercicios_diagnostico")
+}
+
+model RespuestaDiagnostico {
+  diagnosticId String               @map("diagnostico_id") @db.Uuid
+  number       Int                  @map("numero")
+  step         String               @map("paso")
+  item         EjercicioDiagnostico @relation(fields: [diagnosticId, number], references: [diagnosticId, number], onDelete: Cascade)
+  requestId    String               @map("solicitud_id") @db.Uuid
+  choice       Int?                 @map("opcion")
+  response     Json                 @map("respuesta")
+  createdAt    DateTime             @default(now()) @map("creado_en") @db.Timestamptz
+
+  @@id([diagnosticId, number, step])
+  @@unique([diagnosticId, requestId])
+  @@map("respuestas_diagnostico")
+}
+
+enum ModoRecuperacion {
+  PRACTICE @map("PRACTICA")
+  VERIFY   @map("VERIFICACION")
+  RECHECK  @map("REEVALUACION")
+
+  @@map("modo_recuperacion")
+}
+
+enum EstadoRecuperacion {
+  ACTIVE   @map("ACTIVO")
+  PAUSED   @map("PAUSADO")
+  PENDING  @map("PENDIENTE")
+  MASTERED @map("DOMINADO")
+
+  @@map("estado_recuperacion")
+}
+
+model Recuperacion {
+  diagnosticId String             @id @map("diagnostico_id") @db.Uuid
+  diagnostic   Diagnostico        @relation(fields: [diagnosticId], references: [id], onDelete: Cascade)
+  state        EstadoRecuperacion      @default(ACTIVE) @map("estado")
+  reason       String             @map("motivo")
+  rules        String             @map("reglas")
+  threshold    Int                @map("umbral")
+  deadline     DateTime           @map("fecha_limite") @db.Timestamptz
+  blockCount   Int                @default(0) @map("total_bloque")
+  nodes        NodoRecuperacion[]
+
+  @@map("recuperaciones")
+}
+
+model NodoRecuperacion {
+  diagnosticId String              @map("diagnostico_id") @db.Uuid
+  recovery     Recuperacion        @relation(fields: [diagnosticId], references: [diagnosticId], onDelete: Cascade)
+  ordinal      Int
+  competencyId String              @map("competencia_id") @db.Uuid
+  competency   Competencia         @relation(fields: [competencyId], references: [id])
+  finding      Hallazgo             @map("hallazgo")
+  difficulty   Int                 @map("dificultad")
+  mode         ModoRecuperacion        @map("modo")
+  streak       Int                 @default(0) @map("racha")
+  mastered     Boolean             @default(false) @map("dominado")
+  tasks        TareaRecuperacion[]
+
+  @@id([diagnosticId, ordinal])
+  @@unique([diagnosticId, competencyId])
+  @@index([competencyId])
+  @@map("nodos_recuperacion")
+}
+
+model TareaRecuperacion {
+  id           String              @id @default(uuid()) @db.Uuid
+  diagnosticId String              @map("diagnostico_id") @db.Uuid
+  ordinal      Int
+  node         NodoRecuperacion    @relation(fields: [diagnosticId, ordinal], references: [diagnosticId, ordinal], onDelete: Cascade)
+  number       Int                 @map("numero")
+  mode         ModoRecuperacion        @map("modo")
+  questionId   String              @map("pregunta_id") @db.Uuid
+  version      Int
+  position     Int                 @map("posicion") @db.SmallInt
+  variant      VariantePregunta    @relation(fields: [questionId, version, position], references: [questionId, version, position])
+  correct      Boolean?            @map("correcto")
+  outcome      String?             @map("resultado")
+  submittedAt  DateTime?           @map("enviado_en") @db.Timestamptz
+  hints        PistaRecuperacion[]
+
+  @@unique([diagnosticId, number])
+  @@index([diagnosticId, ordinal])
+  @@index([questionId, version, position])
+  @@map("tareas_recuperacion")
+}
+
+model PistaRecuperacion {
+  taskId    String            @map("tarea_id") @db.Uuid
+  task      TareaRecuperacion @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  level     Int               @map("nivel")
+  text      String            @map("texto")
+  createdAt DateTime          @default(now()) @map("creado_en") @db.Timestamptz
+
+  @@id([taskId, level])
+  @@map("pistas_recuperacion")
+}
+
+model MisionCompletada {
+  institutionId String    @map("institucion_id") @db.Uuid
+  studentId     String    @map("estudiante_id") @db.Uuid
+  member        Membresia @relation(fields: [institutionId, studentId], references: [institutionId, userId], onDelete: Cascade)
+  questId       String    @map("mision_id")
+  completedAt   DateTime  @default(now()) @map("completado_en") @db.Timestamptz
+
+  @@id([institutionId, studentId, questId])
+  @@map("misiones_completadas")
+}
+
+model AsignacionGrupo {
+  institutionId String       @map("institucion_id") @db.Uuid
+  groupId       String       @map("grupo_id") @db.Uuid
+  competencyId  String       @map("competencia_id") @db.Uuid
+  group         GrupoEscolar @relation(fields: [institutionId, groupId], references: [institutionId, id], onDelete: Cascade)
+  competency    Competencia  @relation(fields: [competencyId], references: [id], onDelete: Cascade)
+  assignedAt    DateTime     @default(now()) @map("asignado_en") @db.Timestamptz
+
+  @@id([institutionId, groupId, competencyId])
+  @@index([competencyId])
+  @@map("asignaciones_grupo")
+}
+
+model ActividadFamiliar {
+  institutionId String          @map("institucion_id") @db.Uuid
+  familyId      String          @map("familiar_id") @db.Uuid
+  studentId     String          @map("estudiante_id") @db.Uuid
+  link          VinculoFamiliar @relation(fields: [institutionId, familyId, studentId], references: [institutionId, familyId, studentId], onDelete: Cascade)
+  activity      String          @map("actividad")
+  completedAt   DateTime        @default(now()) @map("completado_en") @db.Timestamptz
+
+  @@id([institutionId, familyId, studentId, activity])
+  @@map("actividades_familiares")
+}

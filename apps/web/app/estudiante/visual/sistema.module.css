@@ -1,0 +1,141 @@
+:where(.tarjeta, .boton, .mensaje, .campo, .sistema) {
+  --tinta: #102f57;
+  --azul: #105fc5;
+  --laguna: #08736e;
+  --sol: #ffcf62;
+  --cielo: #e1f3ff;
+  --papel: #fff;
+  --linea: #dbe5ef;
+  --frambuesa: #a52b53;
+  font-family: 'DM Sans Variable', sans-serif;
+  color: var(--tinta);
+}
+.tarjeta {
+  background: var(--papel);
+  border: 1px solid var(--linea);
+  border-radius: 24px;
+  padding: clamp(18px, 3vw, 32px);
+  box-shadow: 0 5px 0 #dce7f4;
+  min-width: 0;
+}
+button.boton {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 20px;
+  min-height: 48px;
+  font-weight: 750;
+  border-radius: 14px;
+  line-height: 1.4;
+  transition: transform 0.16s;
+}
+button.principal {
+  background: var(--azul);
+  color: white;
+  box-shadow: 0 4px #0a448b;
+}
+button.suave {
+  background: #e7f2ff;
+  color: #124f92;
+  box-shadow: 0 4px #c7dcf5;
+}
+button.principal:hover {
+  background: #094fa9;
+}
+button.suave:hover {
+  background: #d7eaff;
+}
+button.boton:disabled {
+  cursor: wait;
+}
+.mensaje {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--cielo);
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.mensaje[data-gesto='pista'] {
+  background: #fff3cf;
+  color: #713d04;
+}
+.mensaje[data-gesto='logro'] {
+  background: #d7f7ea;
+  color: #07574f;
+}
+.cara {
+  display: block;
+  flex: 0 0 58px;
+}
+.mensaje .cara svg {
+  stroke-width: 4;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.campo {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.campo label {
+  font-size: 18px;
+  font-weight: 700;
+}
+.entrada {
+  display: flex;
+  align-items: center;
+  background: #eff6fc;
+  border-radius: 14px;
+  border: 2px solid #7693b2;
+  overflow: hidden;
+}
+.entrada:focus-within,
+.boton:focus-visible {
+  outline: 3px solid #105fc5;
+  outline-offset: 3px;
+}
+.entrada:has([aria-invalid='true']) {
+  border-color: var(--frambuesa);
+}
+.entrada input {
+  background: white;
+  text-align: center;
+  font-size: 25px;
+  font-weight: 750;
+  padding: 10px 6px;
+  min-width: 0;
+  width: 100%;
+}
+.campo .entrada input:focus {
+  outline: none;
+}
+.entrada span {
+  padding: 0 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .boton:active {
+    transform: translateY(2px);
+  }
+  .mensaje[data-gesto='logro'] .cara {
+    animation: salto 0.4s ease;
+  }
+  @keyframes salto {
+    50% {
+      transform: translateY(-5px) rotate(5deg);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button.boton {
+    transition: none;
+  }
+}

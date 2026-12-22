@@ -1,0 +1,41 @@
+{
+  "name": "@eduscan/api",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "dev": "tsc-watch --onSuccess \"node dist/main.js\"",
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "generate": "prisma generate",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test test/*.test.cjs",
+    "admin": "npm run build && node dist/identidad/crear-administrador.js",
+    "migrate": "prisma migrate deploy",
+    "test:identity": "node --env-file-if-exists=.env --test test/identity.integration.cjs",
+    "test:catalog": "node --env-file-if-exists=.env --test test/catalog.integration.cjs",
+    "test:diagnostics": "node --env-file-if-exists=.env --test test/diagnostics.integration.cjs",
+    "test:recovery": "node --env-file-if-exists=.env --test test/recovery.integration.cjs",
+    "test:student": "node --env-file-if-exists=.env --test test/student.integration.cjs",
+    "test:reports": "node --env-file-if-exists=.env --test test/reports.integration.cjs",
+    "test:privacy": "node --env-file-if-exists=.env --test test/privacy.integration.cjs",
+    "test:performance": "node --env-file-if-exists=.env --test test/performance.cjs"
+  },
+  "dependencies": {
+    "@nestjs/common": "12.7.2",
+    "@nestjs/core": "12.7.2",
+    "@nestjs/platform-express": "12.7.2",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "class-transformer": "^0.5",
+    "class-validator": "^0.14",
+    "dotenv": "^17",
+    "pdf-lib": "^1.17.1",
+    "pg": "^8",
+    "reflect-metadata": "^0.2",
+    "rxjs": "^7"
+  },
+  "devDependencies": {
+    "prisma": "7.10.1",
+    "tsc-watch": "^7"
+  }
+}
